@@ -125,6 +125,14 @@
   --color-work-panel: var(--color-surface);
   --shadow-work-panel: 0 0 0 1px oklch(1 0 0 / 0.09);
 
+  /* Floating surfaces (mobile menu, tooltips). Literal values, not var() aliases, because the homepage's
+     overlay header repaints the text tokens white for the photo and the menu must keep the page palette. */
+  --color-float-surface: oklch(0.193 0 0);
+  --color-float-text: oklch(0.923 0 0);
+  --color-float-text-muted: oklch(0.845 0 0);
+  --color-float-item-hover: oklch(1 0 0 / 0.06);
+  --shadow-float: 0 0 0 1px oklch(1 0 0 / 0.09);
+
   /* Component Tokens */
   --color-input-bg: hsl(0 0% 13%);
   --color-input-border: hsl(0 0% 25%);
@@ -255,6 +263,15 @@
     0 0 0 1px oklch(0 0 0 / 0.06),
     0 2px 4px -2px oklch(0 0 0 / 0.06),
     0 12px 24px -12px oklch(0 0 0 / 0.08);
+
+  --color-float-surface: oklch(0.971 0.003 67.8);
+  --color-float-text: oklch(0.238 0 0);
+  --color-float-text-muted: oklch(0.492 0 0);
+  --color-float-item-hover: oklch(0 0 0 / 0.045);
+  --shadow-float:
+    0 0 0 1px oklch(0 0 0 / 0.06),
+    0 2px 4px -2px oklch(0 0 0 / 0.08),
+    0 16px 32px -12px oklch(0 0 0 / 0.18);
 
   /* Component Tokens */
   --color-input-bg: hsl(40 15% 93%);

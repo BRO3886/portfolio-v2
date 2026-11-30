@@ -11,7 +11,7 @@ const { title, description = 'Photos by Siddhartha Varma, one page per year, new
 const imgOrigin = new URL(Astro.locals.runtime.env.ROLLS_IMG_BASE).origin;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} width="wide">
   <link slot="head" rel="preconnect" href={imgOrigin} />
   <script is:inline>
     document.documentElement.classList.add('rolls-js');
@@ -27,8 +27,8 @@ const imgOrigin = new URL(Astro.locals.runtime.env.ROLLS_IMG_BASE).origin;
   const stage = document.getElementById('stage')!;
 
   /*
-    Masonry: each print goes into the shortest column, in shooting order, so the DOM (tab order, lightbox order)
-    stays chronological. Heights come from layout, not image loads: every photo box already has its aspect ratio.
+    Masonry: each print goes into the shortest column, newest first, so the DOM (tab order, lightbox order)
+    stays in reverse shooting order. Heights come from layout, not image loads: every photo box already has its aspect ratio.
     Writes, then one read pass, then writes, so a 1,100-print month costs one layout.
   */
   function layoutGrid(ul: HTMLElement) {
