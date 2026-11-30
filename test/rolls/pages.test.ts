@@ -144,13 +144,23 @@ describe('loadYear and loadMonth', () => {
     expect(data.cover?.taken_month).toBe('2029-07');
   });
 
+  it('return each month newest first, and the year newest month first', async () => {
+    await roll('goa');
+    await photos('goa', [{ at: at('2030-01', 3) }, { at: at('2030-02', 1) }, { at: at('2030-02', 9) }, { at: at('2030-02', 4) }]);
+    const year = await loadYear(env.DB, '2030');
+    expect(year.photos.map((p) => p.taken_at)).toEqual([at('2030-02', 9), at('2030-02', 4), at('2030-02', 1), at('2030-01', 3)]);
+    const month = await loadMonth(env.DB, '2030-02');
+    expect(month.photos.map((p) => p.taken_at)).toEqual([at('2030-02', 9), at('2030-02', 4), at('2030-02', 1)]);
+    expect(monthMeta(groupMonthPage(2030, 2, month.photos.map((r) => shape(r, IMG))))).toBe('3 photos · 2–10 Feb');
+  });
+
   it('join the camera name, and use the roll camera with no exposure for an ignore_exif roll', async () => {
     await roll('film', { camera: 'Pentax K1000', film: 'Kodak Gold 200', ignore_exif: 1 });
     await roll('digital');
     await env.DB.prepare("INSERT INTO cameras (raw, display) VALUES ('FUJIFILM|X-T5', 'Fujifilm X-T5')").run();
     await photos('film', [{ at: '2027-06-10T00:00:00+05:30', precision: 'day', camera_raw: 'EPSON|Perfection V600' }]);
     await photos('digital', [{ at: at('2027-06', 20) }, { at: at('2027-06', 21), camera_raw: 'NIKON CORPORATION|NIKON Z 6' }]);
-    const [film, fuji, nikon] = (await loadYear(env.DB, '2027')).photos.map((r) => shape(r, IMG));
+    const [nikon, fuji, film] = (await loadYear(env.DB, '2027')).photos.map((r) => shape(r, IMG));
     expect(film).toMatchObject({ camera: 'Pentax K1000', film: 'Kodak Gold 200', exposure: [], date: '10 Jun 2027', time: null, datetime: '2027-06-10' });
     expect(fuji).toMatchObject({ camera: 'Fujifilm X-T5', exposure: ['ISO 400', '23mm', '−0.3ev', 'F2.8', '1/250s'] });
     expect(nikon.camera).toBe('Nikon Z 6');

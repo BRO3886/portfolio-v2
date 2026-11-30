@@ -65,8 +65,8 @@ export type Photo = ReturnType<typeof shape>;
 
 // The dated span of a set of photos, ignoring month-precise frames, which have no real day.
 export function photoRange(photos: Photo[]) {
-  const dated = photos.filter((p) => p.precision !== 'month');
-  return dated.length ? dayRange(dated[0].day, dated.at(-1)!.day) : null;
+  const dated = photos.filter((p) => p.precision !== 'month').map((p) => p.day).sort();
+  return dated.length ? dayRange(dated[0], dated.at(-1)!) : null;
 }
 
 export const withRange = (count: string, range: string | null) => (range ? `${count} · ${range}` : count);
@@ -104,7 +104,7 @@ export function monthMeta(m: Month) {
   return withRange(m.collapsed ? `${m.preview.length} of ${plural(m.count, 'photo')}` : plural(m.count, 'photo'), m.range);
 }
 
-// photos: one year's rows in shooting order, as YEAR_SQL returns them.
+// photos: one year's rows newest first, as YEAR_SQL returns them.
 export function groupYear(y: number, photos: Photo[]) {
   const byMonth = new Map<number, Photo[]>();
   for (const p of photos) {

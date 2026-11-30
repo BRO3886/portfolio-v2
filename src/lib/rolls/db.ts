@@ -51,11 +51,11 @@ const YEAR_BOUND = `coalesce(?1, (SELECT substr(max(taken_month), 1, 4) FROM pho
 
 export const YEAR_SQL = `SELECT ${PHOTO_COLUMNS} FROM ${PHOTO_FROM}
 WHERE p.status = 'ready' AND p.hidden = 0 AND p.taken_month BETWEEN ${YEAR_BOUND} || '-01' AND ${YEAR_BOUND} || '-12'
-ORDER BY p.taken_month, p.taken_at, p.filename`;
+ORDER BY p.taken_month DESC, p.taken_at DESC, p.filename DESC`;
 
 export const MONTH_SQL = `SELECT ${PHOTO_COLUMNS} FROM ${PHOTO_FROM}
 WHERE p.status = 'ready' AND p.hidden = 0 AND p.taken_month = ?1
-ORDER BY p.taken_month, p.taken_at, p.filename`;
+ORDER BY p.taken_month DESC, p.taken_at DESC, p.filename DESC`;
 
 // The cover for "Continue to": the newest featured frame that isn't a panorama, else the first non-panorama, else the first.
 const COVER_ORDER = `ORDER BY (p.featured = 1 AND p.width < 2.2 * p.height) DESC,
