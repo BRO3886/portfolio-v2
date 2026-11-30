@@ -137,7 +137,7 @@ a:focus-visible:is(.wl-continue, .wl-more, .wl-back),
 
 /*
   Masonry: every print is one column wide and drops into the shortest column, so portraits and landscapes pack
-  without ragged rows. The server renders the prints in shooting order; the layout script positions them.
+  without ragged rows. The server renders the prints newest first; the layout script positions them.
   Until it has (or without JavaScript) the same prints flow as CSS columns.
 */
 .wl-grid {
@@ -997,6 +997,8 @@ a:focus-visible:is(.wl-continue, .wl-more, .wl-back),
 
 @media (min-width: 1024px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) {
   .wl:has(.rl) { padding-inline-start: 4.5rem; }
+  /* The site header and footer keep the wall's left edge while the rail sits in the gutter. */
+  body:has(.wl .rl) .site-container { padding-inline-start: 4.5rem; }
 }
 
 .rl ol {

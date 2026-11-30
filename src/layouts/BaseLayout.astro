@@ -13,6 +13,7 @@ interface Props {
   author?: string;
   jsonLd?: Record<string, unknown>;
   overlayHeader?: boolean;
+  width?: 'default' | 'wide';
 }
 
 const {
@@ -25,10 +26,16 @@ const {
   author,
   jsonLd,
   overlayHeader = false,
+  width = 'default',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const currentPath = Astro.url.pathname;
+const navLinks = [
+  { href: '/', label: 'Home', active: currentPath === '/' },
+  { href: '/blog', label: 'Blog', active: currentPath.startsWith('/blog') },
+  { href: '/rolls', label: 'Rolls', active: currentPath.startsWith('/rolls') },
+];
 const emailLink = socialLinks.find((link) => link.url.startsWith('mailto:'));
 const elsewhereLinks = socialLinks.filter((link) => link !== emailLink);
 const email = emailLink?.url.replace('mailto:', '');
@@ -97,44 +104,29 @@ const markdownPath = currentPath === '/'
     <PostHog />
   </head>
   <body class="min-h-screen flex flex-col bg-background text-text-primary">
-    <header class:list={['border-b border-border', { 'header-overlay': overlayHeader }]}>
-      <nav class="max-w-4xl mx-auto px-6 max-[359px]:px-4 py-5 flex items-center justify-between">
+    <header class:list={['site-header border-b border-border', { 'header-overlay': overlayHeader }]}>
+      <nav class="site-container relative py-4 flex items-center justify-between" data-width={width}>
         <a href="/" class="text-lg max-[359px]:text-base font-semibold tracking-tight whitespace-nowrap text-text-primary hover:text-primary transition-colors">
           Siddhartha Varma
         </a>
-        <div class="flex items-center gap-6 max-sm:gap-4 max-[359px]:gap-2.5 text-sm">
-          <a
-            href="/"
-            class:list={[
-              'transition-colors',
-              currentPath === '/' ? 'text-text-primary font-medium' : 'text-text-secondary hover:text-text-primary',
-            ]}
-          >
-            Home
-          </a>
-          <a
-            href="/blog"
-            class:list={[
-              'transition-colors',
-              currentPath.startsWith('/blog') ? 'text-text-primary font-medium' : 'text-text-secondary hover:text-text-primary',
-            ]}
-          >
-            Blog
-          </a>
-          <a
-            href="/rolls"
-            class:list={[
-              'transition-colors',
-              currentPath.startsWith('/rolls') ? 'text-text-primary font-medium' : 'text-text-secondary hover:text-text-primary',
-            ]}
-          >
-            Rolls
-          </a>
+        <div class="flex items-center gap-6 max-sm:gap-1 text-sm">
+          {navLinks.map((link) => (
+            <a
+              href={link.href}
+              aria-current={link.active ? 'page' : undefined}
+              class:list={[
+                'max-sm:hidden transition-colors',
+                link.active ? 'text-text-primary font-medium' : 'text-text-secondary hover:text-text-primary',
+              ]}
+            >
+              {link.label}
+            </a>
+          ))}
           <button
             id="theme-toggle"
             type="button"
             aria-label="Toggle theme"
-            class="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
+            class="header-icon-button rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
           >
             <!-- Sun icon (shown in dark mode) -->
             <svg class="hidden dark-icon w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -153,6 +145,28 @@ const markdownPath = currentPath === '/'
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
           </button>
+          <button
+            id="menu-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="site-menu"
+            class="header-icon-button menu-toggle rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
+          >
+            <span class="menu-toggle-bar" aria-hidden="true"></span>
+            <span class="menu-toggle-bar" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="site-menu" class="site-menu" inert>
+          <ul>
+            {navLinks.map((link) => (
+              <li>
+                <a href={link.href} class="site-menu-link" aria-current={link.active ? 'page' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </nav>
     </header>
@@ -162,7 +176,7 @@ const markdownPath = currentPath === '/'
     </main>
 
     <footer class="border-t border-border mt-auto">
-      <div class="max-w-4xl mx-auto px-6 pt-14 pb-8">
+      <div class="site-container pt-14 pb-8" data-width={width}>
         <div class="footer-grid">
           <div>
             <p class="footer-label">Say hello</p>
@@ -254,6 +268,54 @@ const markdownPath = currentPath === '/'
 
     <script is:inline>
       (function() {
+        var toggle = document.getElementById('menu-toggle');
+        var menu = document.getElementById('site-menu');
+        if (!toggle || !menu) return;
+        var wide = window.matchMedia('(min-width: 640px)');
+
+        function isOpen() {
+          return toggle.getAttribute('aria-expanded') === 'true';
+        }
+
+        function setOpen(open, focusTarget) {
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+          menu.toggleAttribute('data-open', open);
+          menu.inert = !open;
+          if (focusTarget) focusTarget.focus();
+        }
+
+        toggle.addEventListener('click', function(e) {
+          var open = !isOpen();
+          // detail is 0 for keyboard activation: only then move focus into the menu.
+          setOpen(open, open && e.detail === 0 ? menu.querySelector('a') : null);
+        });
+
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && isOpen()) setOpen(false, toggle);
+        });
+
+        document.addEventListener('pointerdown', function(e) {
+          if (isOpen() && !menu.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
+        });
+
+        menu.addEventListener('focusout', function(e) {
+          if (isOpen() && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== toggle) setOpen(false);
+        });
+
+        wide.addEventListener('change', function() {
+          if (wide.matches && isOpen()) setOpen(false);
+        });
+
+        // A back/forward cache restore would otherwise bring the page back with the menu still open.
+        window.addEventListener('pageshow', function(e) {
+          if (e.persisted && isOpen()) setOpen(false);
+        });
+      })();
+    </script>
+
+    <script is:inline>
+      (function() {
         var fab = document.getElementById('book-fab');
         var footerBook = document.getElementById('footer-book');
         if (!fab || !footerBook) return;
@@ -293,16 +355,162 @@ const markdownPath = currentPath === '/'
 </html>
 
 <style>
+  .site-header {
+    position: relative;
+    z-index: 40;
+  }
+
+  /* Header and footer share the page's content edges: 56rem for reading pages, 75rem for the photo wall. */
+  .site-container {
+    --gutter: 1.5rem;
+    max-width: 56rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .site-container[data-width='wide'] {
+    --gutter: 1rem;
+    max-width: 75rem;
+  }
+
+  @media (max-width: 359px) {
+    .site-container {
+      --gutter: 1rem;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .site-container[data-width='wide'] {
+      --gutter: 1.5rem;
+    }
+  }
+
   .header-overlay {
     position: absolute;
     inset-inline: 0;
     top: 0;
-    z-index: 20;
     border-color: transparent;
     --color-text-primary: var(--color-text-on-photo);
     --color-text-secondary: var(--color-text-on-photo-muted);
     --color-primary: var(--color-text-on-photo);
     --color-surface: var(--color-surface-on-photo);
+  }
+
+  .header-icon-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  /* Stretches the 36px button to a 44px tap target without changing the header's height. */
+  .header-icon-button::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  .menu-toggle-bar {
+    grid-area: 1 / 1;
+    width: 1.125rem;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .menu-toggle-bar:first-child {
+    transform: translateY(-3.5px);
+  }
+
+  .menu-toggle-bar:last-child {
+    transform: translateY(3.5px);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle-bar:first-child {
+    transform: rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle-bar:last-child {
+    transform: rotate(-45deg);
+  }
+
+  .site-menu {
+    position: absolute;
+    top: calc(100% - 0.5rem);
+    right: var(--gutter);
+    width: min(14rem, calc(100% - 2 * var(--gutter)));
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--color-float-surface);
+    box-shadow: var(--shadow-float);
+    transform-origin: top right;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px) scale(0.97);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out,
+      visibility 0s linear 120ms;
+  }
+
+  .site-menu[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 0s;
+  }
+
+  @media (min-width: 640px) {
+    .menu-toggle,
+    .site-menu {
+      display: none;
+    }
+  }
+
+  .site-menu ul {
+    display: grid;
+    gap: 2px;
+  }
+
+  /* 12px panel − 4px padding: the concentric inner radius, and the same 8px as the site's buttons. */
+  .site-menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    color: var(--color-float-text-muted);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .site-menu-link:hover {
+    background: var(--color-float-item-hover);
+    color: var(--color-float-text);
+  }
+
+  .site-menu-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .site-menu-link[aria-current='page'] {
+    color: var(--color-float-text);
+    font-weight: 500;
+  }
+
+  .site-menu-link[aria-current='page']::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-accent);
   }
 
   .footer-grid {
@@ -467,10 +675,10 @@ const markdownPath = currentPath === '/'
     position: absolute;
     right: calc(100% + 0.6rem);
     padding: 0.4rem 0.7rem;
-    border: 1px solid var(--color-border);
     border-radius: 0.5rem;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
+    background: var(--color-float-surface);
+    box-shadow: var(--shadow-float);
+    color: var(--color-float-text);
     font-size: 0.8rem;
     font-weight: 500;
     white-space: nowrap;
@@ -512,10 +720,21 @@ const markdownPath = currentPath === '/'
     .book-fab:active .book-fab-icon {
       scale: 1;
     }
+
+    .site-menu,
+    .site-menu[data-open] {
+      transform: none;
+    }
+
+    .menu-toggle-bar {
+      transition: none;
+    }
   }
 
   @media print {
-    .book-fab {
+    .book-fab,
+    .menu-toggle,
+    .site-menu {
       display: none;
     }
   }
