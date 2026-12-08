@@ -83,11 +83,6 @@ Jan 2022 – Jul 2022
 
 ## Education
 
-### Georgia Institute of Technology
-
-**Master of Science in Computer Science**
-Atlanta, GA (Online) · Jan 2026 – Present
-
 ### Vellore Institute of Technology
 
 **Bachelor of Technology in Computer Science and Engineering; CGPA: 9.09/10**  
